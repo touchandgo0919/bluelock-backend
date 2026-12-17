@@ -1,4 +1,4 @@
-# blue-backend
+# bluelock-backend
 
 Cross-platform Go core daemon and native macOS (Swift) + Windows (C#) Bluetooth proximity & screen-lock helpers for **BlueLock**.
 
