@@ -119,7 +119,7 @@ func DefaultConfig() Config {
 		LockMethod:              LockMethodAuto,
 		ClassicFallbackEnabled:  false,
 		ClassicProbeIntervalSec: 3,
-		GracePeriodSec:          3,
+		GracePeriodSec:          10,
 		UnlockCooldownSec:       20,
 		RssiThreshold:           -65,
 		RssiHysteresis:          4,

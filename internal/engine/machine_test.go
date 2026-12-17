@@ -122,9 +122,14 @@ func TestDisconnectGraceExpiresAndLocksThenUnlockCooldownPreventsDeadlock(t *tes
 	_ = m.PairDevice("DEV-1", "iPhone 16 Pro", "4A:00:00:00:00:01")
 	m.HandleBridgeEvent(model.BridgeEvent{Event: "connected", DeviceID: "DEV-1", Bonded: boolPtr(true)})
 
-	// Walk away -> disconnect -> grace expires after 3s -> lock executed.
+	// Walk away -> disconnect -> grace expires after default 10s -> lock executed.
 	m.HandleBridgeEvent(model.BridgeEvent{Event: "disconnected", DeviceID: "DEV-1", Reason: "out_of_range"})
-	*now = now.Add(3 * time.Second)
+	*now = now.Add(5 * time.Second)
+	m.Tick(*now)
+	if ad.lockCalls != 0 {
+		t.Fatalf("must still be in 10s grace countdown at 5s, got %d lock calls", ad.lockCalls)
+	}
+	*now = now.Add(5 * time.Second)
 	m.Tick(*now)
 
 	if ad.lockCalls != 1 {
@@ -242,11 +247,11 @@ func TestPauseResumeAndDryRunSafety(t *testing.T) {
 		t.Fatalf("paused state must not lock")
 	}
 
-	// Resume, reconnect, disconnect -> dry-run increments SimulatedLockCount without calling OS LockScreen.
+	// Resume, reconnect, disconnect -> dry-run increments SimulatedLockCount after 10s grace without calling OS LockScreen.
 	m.Resume()
 	m.HandleBridgeEvent(model.BridgeEvent{Event: "connected", DeviceID: "DEV-1", Bonded: boolPtr(true)})
 	m.HandleBridgeEvent(model.BridgeEvent{Event: "disconnected", DeviceID: "DEV-1"})
-	*now = now.Add(3 * time.Second)
+	*now = now.Add(10 * time.Second)
 	m.Tick(*now)
 
 	snap := m.Snapshot()

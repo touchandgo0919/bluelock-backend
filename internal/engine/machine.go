@@ -45,6 +45,7 @@ type Machine struct {
 	graceDeadline    time.Time
 	graceDuration    time.Duration
 	graceReason      model.LockReason
+	cancelSnoozeUntil time.Time
 	cooldownDeadline time.Time
 	pauseDeadline    time.Time
 	pauseIndefinite  bool
@@ -571,6 +572,9 @@ func (m *Machine) canTriggerLockLocked(cfg model.Config) bool {
 	if m.state != model.StateMonitoring {
 		return false
 	}
+	if !m.cancelSnoozeUntil.IsZero() && m.nowFunc().Before(m.cancelSnoozeUntil) {
+		return false
+	}
 	if cfg.LockOnlyAfterConnected && !m.hasConnectedSinceUnlock {
 		return false
 	}
@@ -970,6 +974,8 @@ func (m *Machine) CancelGrace() bool {
 	m.rssiTracker.ResetLowTimer()
 	if m.activeDevice != nil && m.activeDevice.Connected {
 		m.state = model.StateMonitoring
+		// Brief 30s snooze so cancelling a momentary RSSI dip does not re-trigger 4s later.
+		m.cancelSnoozeUntil = now.Add(30 * time.Second)
 	} else if m.activeDevice != nil {
 		// Prevent immediate re-lock until reconnected.
 		m.hasConnectedSinceUnlock = false
@@ -978,7 +984,7 @@ func (m *Machine) CancelGrace() bool {
 		m.state = model.StateIdle
 	}
 	ev := m.recordLocked("action", "grace_cancelled",
-		fmt.Sprintf("用户手动取消本次锁屏（原触发原因：%s）", reason), nil, now)
+		fmt.Sprintf("用户手动取消本次锁屏（原触发原因：%s，30 秒内免重复提醒）", reason), nil, now)
 	snap := m.snapshotLocked(now)
 	m.mu.Unlock()
 

@@ -113,7 +113,6 @@ final class BLEManager: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate
             }
 
             self.wantBonding = triggerBonding
-            self.isBonded = false
             self.central.stopScan()
 
             // Retrieve by stable OS-resolved CoreBluetooth UUID (survives 15-min iPhone RPA MAC rotation via IRK).
@@ -132,6 +131,9 @@ final class BLEManager: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate
                 return
             }
 
+            if self.activePeripheral?.identifier != peripheral.identifier {
+                self.isBonded = false
+            }
             self.activePeripheral = peripheral
             peripheral.delegate = self
             if peripheral.state == .connected {

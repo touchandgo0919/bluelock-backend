@@ -21,6 +21,8 @@ public sealed class TrayController : IDisposable
 
     private string _lang = "zh";
     private string? _lastConfigJson;
+    private string _lastObservedState = "";
+    private bool _autoOpenedForGrace;
 
     private readonly ToolStripMenuItem _statusItem = new("BlueLock · 初始化中...") { Enabled = false };
     private readonly ToolStripMenuItem _webItem = new("打开网页控制台 (home.zhaoyouning.com)");
@@ -160,6 +162,18 @@ public sealed class TrayController : IDisposable
                 _lang, state, devName, connected, bonded, battery, rssi,
                 threshold, lockMode == "rssi_proximity", dryRun, graceRem, history
             );
+
+            if (state == "grace_period" && _lastObservedState != "grace_period" && !_popup.Visible)
+            {
+                _autoOpenedForGrace = true;
+                _popup.ToggleNearTray();
+            }
+            else if (_lastObservedState == "grace_period" && state != "grace_period" && _autoOpenedForGrace)
+            {
+                _autoOpenedForGrace = false;
+                if (_popup.Visible) _popup.Hide();
+            }
+            _lastObservedState = state;
         }
         catch
         {

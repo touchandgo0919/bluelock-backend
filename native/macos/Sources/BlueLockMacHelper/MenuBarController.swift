@@ -671,6 +671,8 @@ final class MenuBarController: NSObject {
     private let store: MenuBarStore
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
+    private var lastObservedState: String = ""
+    private var autoOpenedForGrace: Bool = false
 
     init(apiBaseURL: String, consoleURL: String) {
         self.store = MenuBarStore(apiBaseURL: apiBaseURL, consoleURL: consoleURL)
@@ -739,6 +741,20 @@ final class MenuBarController: NSObject {
         default:
             applyStatusIcon(symbol: "lock.open", title: "")
         }
+
+        // Auto-open dropdown countdown card when entering grace_period so user can see & cancel momentary dips.
+        if snap.state == "grace_period" && lastObservedState != "grace_period" {
+            if let button = statusItem.button, !popover.isShown {
+                autoOpenedForGrace = true
+                popover.show(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
+            }
+        } else if lastObservedState == "grace_period" && snap.state != "grace_period" && autoOpenedForGrace {
+            autoOpenedForGrace = false
+            if popover.isShown {
+                popover.performClose(nil)
+            }
+        }
+        lastObservedState = snap.state
     }
 
     private func applyStatusIcon(symbol: String, title: String) {
