@@ -524,8 +524,8 @@ private struct PopoverContentView: View {
             // 4. Live RSSI Waveform Graph
             RssiWaveformView(
                 samples: snap?.rssiHistory ?? [],
-                threshold: snap?.config.rssiThreshold ?? -82,
-                rssiModeActive: snap?.config.lockMode == "rssi_proximity",
+                threshold: snap?.config.rssiThreshold ?? -65,
+                rssiModeActive: (snap?.config.lockMode ?? "rssi_proximity") == "rssi_proximity",
                 lang: store.lang
             )
 

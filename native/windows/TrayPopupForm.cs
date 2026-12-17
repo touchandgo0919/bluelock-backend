@@ -23,8 +23,8 @@ public sealed class TrayPopupForm : Form
     private bool _bonded;
     private int _battery = -1;
     private double _currentRssi = -100;
-    private int _threshold = -82;
-    private bool _rssiModeActive;
+    private int _threshold = -65;
+    private bool _rssiModeActive = true;
     private bool _dryRun;
     private long _graceRemMs;
     private readonly List<(int Raw, double Smoothed)> _samples = new();

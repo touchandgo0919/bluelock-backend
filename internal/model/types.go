@@ -115,13 +115,13 @@ type Config struct {
 // DefaultConfig returns safe anti-false-lock defaults matching the PRD.
 func DefaultConfig() Config {
 	return Config{
-		LockMode:                LockModeDisconnectOnly,
+		LockMode:                LockModeRssiProximity,
 		LockMethod:              LockMethodAuto,
 		ClassicFallbackEnabled:  false,
 		ClassicProbeIntervalSec: 3,
 		GracePeriodSec:          3,
 		UnlockCooldownSec:       20,
-		RssiThreshold:           -82,
+		RssiThreshold:           -65,
 		RssiHysteresis:          4,
 		RssiHoldSec:             4,
 		RssiAlpha:               0.35,
