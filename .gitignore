@@ -1,0 +1,7 @@
+bin/
+native/macos/.build/
+native/macos/build/
+native/windows/bin/
+native/windows/obj/
+native/windows/publish/
+.DS_Store
