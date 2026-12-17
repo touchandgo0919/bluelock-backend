@@ -627,6 +627,7 @@ private struct PopoverContentView: View {
         }
         .padding(14)
         .frame(width: 344)
+        .fixedSize(horizontal: false, vertical: true)
         .background(
             LinearGradient(
                 colors: [Color(red: 0.07, green: 0.09, blue: 0.15), Color(red: 0.05, green: 0.07, blue: 0.11)],
@@ -688,10 +689,13 @@ final class MenuBarController: NSObject {
             button.action = #selector(togglePopover(_:))
         }
 
+        let hosting = NSHostingController(rootView: PopoverContentView(store: store))
+        hosting.sizingOptions = .preferredContentSize
+
         popover = NSPopover()
         popover.behavior = .transient
         popover.animates = true
-        popover.contentViewController = NSHostingController(rootView: PopoverContentView(store: store))
+        popover.contentViewController = hosting
 
         store.onStatusBarUpdate = { [weak self] snap in
             self?.updateStatusButton(snap)
@@ -708,7 +712,8 @@ final class MenuBarController: NSObject {
             popover.performClose(sender)
         } else {
             store.fetchStatus()
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            // NSStatusBarButton is flipped: .maxY anchors the popover cleanly BELOW the menu bar.
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
             NSApplication.shared.activate(ignoringOtherApps: true)
         }
     }
