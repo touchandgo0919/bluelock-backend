@@ -123,7 +123,7 @@ internal static class Program
                     }
                     break;
                 case "lock_screen":
-                    var (ok, err) = ScreenLocker.Lock();
+                    var (ok, err) = ScreenLocker.Lock(cmd.SleepDisplay ?? true);
                     EventEmitter.Emit(new BridgeEvent
                     {
                         Event = "lock_result",

@@ -41,6 +41,7 @@ private struct PopoverConfig: Codable {
     var heartbeatMissLimit: Int
     var lockOnlyAfterConnected: Bool
     var lockOnHostBtOff: Bool
+    var sleepDisplayOnLock: Bool?
     var dryRun: Bool
     var launchAtLogin: Bool
     var language: String?

@@ -306,7 +306,7 @@ func (s *SimulatorAdapter) ClassicProbe(address string, timeoutMs int) error {
 	return nil
 }
 
-func (s *SimulatorAdapter) LockScreen(method model.LockMethod) error {
+func (s *SimulatorAdapter) LockScreen(method model.LockMethod, sleepDisplay bool) error {
 	s.mu.Lock()
 	s.screenLocked = true
 	s.mu.Unlock()

@@ -107,6 +107,7 @@ type Config struct {
 	HeartbeatMissLimit      int        `json:"heartbeatMissLimit"`
 	LockOnlyAfterConnected  bool       `json:"lockOnlyAfterConnected"`
 	LockOnHostBtOff         bool       `json:"lockOnHostBtOff"`
+	SleepDisplayOnLock      bool       `json:"sleepDisplayOnLock"`
 	DryRun                  bool       `json:"dryRun"`
 	LaunchAtLogin           bool       `json:"launchAtLogin"`
 	Language                string     `json:"language"` // "zh" or "en"
@@ -129,6 +130,7 @@ func DefaultConfig() Config {
 		HeartbeatMissLimit:      4,
 		LockOnlyAfterConnected:  true,
 		LockOnHostBtOff:         false,
+		SleepDisplayOnLock:      true,
 		DryRun:                  false,
 		LaunchAtLogin:           false,
 		Language:                "zh",
@@ -225,6 +227,7 @@ type BridgeCommand struct {
 	TimeoutSec     int        `json:"timeoutSec,omitempty"`
 	TimeoutMs      int        `json:"timeoutMs,omitempty"`
 	Method         LockMethod `json:"method,omitempty"`
+	SleepDisplay   bool       `json:"sleepDisplay,omitempty"`
 	Enabled        bool       `json:"enabled,omitempty"`
 }
 

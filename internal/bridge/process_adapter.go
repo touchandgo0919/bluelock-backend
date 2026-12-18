@@ -245,8 +245,8 @@ func (p *ProcessAdapter) ClassicProbe(address string, timeoutMs int) error {
 	})
 }
 
-func (p *ProcessAdapter) LockScreen(method model.LockMethod) error {
-	return p.send(model.BridgeCommand{Cmd: "lock_screen", Method: method})
+func (p *ProcessAdapter) LockScreen(method model.LockMethod, sleepDisplay bool) error {
+	return p.send(model.BridgeCommand{Cmd: "lock_screen", Method: method, SleepDisplay: sleepDisplay})
 }
 
 func (p *ProcessAdapter) SetAutostart(enabled bool) error {

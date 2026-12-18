@@ -8,6 +8,7 @@ struct BridgeCommand: Decodable {
     let timeoutSec: Int?
     let timeoutMs: Int?
     let method: String?
+    let sleepDisplay: Bool?
     let enabled: Bool?
 }
 

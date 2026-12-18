@@ -22,7 +22,7 @@ type PlatformAdapter interface {
 	Disconnect(deviceID string) error
 	ReadRSSI(deviceID string) error
 	ClassicProbe(address string, timeoutMs int) error
-	LockScreen(method model.LockMethod) error
+	LockScreen(method model.LockMethod, sleepDisplay bool) error
 	SetAutostart(enabled bool) error
 	Close() error
 }

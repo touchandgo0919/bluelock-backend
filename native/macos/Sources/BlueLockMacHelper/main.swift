@@ -108,7 +108,8 @@ if standalone {
                 }
             case "lock_screen":
                 let method = cmd.method ?? "sac_immediate"
-                let (ok, err) = ScreenLocker.lock(method: method)
+                let sleepDisplay = cmd.sleepDisplay ?? true
+                let (ok, err) = ScreenLocker.lock(method: method, sleepDisplay: sleepDisplay)
                 EventEmitter.shared.emit(BridgeEvent(
                     event: "lock_result",
                     success: ok,

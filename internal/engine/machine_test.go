@@ -12,11 +12,12 @@ import (
 )
 
 type fakeAdapter struct {
-	mu           sync.Mutex
-	lockCalls    int
-	lastMethod   model.LockMethod
-	connectCalls int
-	onEvent      bridge.EventHandler
+	mu               sync.Mutex
+	lockCalls        int
+	lastMethod       model.LockMethod
+	lastSleepDisplay bool
+	connectCalls     int
+	onEvent          bridge.EventHandler
 }
 
 func (f *fakeAdapter) DriverName() string   { return "fake" }
@@ -49,10 +50,11 @@ func (f *fakeAdapter) ReadRSSI(deviceID string) error                   { return
 func (f *fakeAdapter) ClassicProbe(address string, timeoutMs int) error { return nil }
 func (f *fakeAdapter) SetAutostart(enabled bool) error                  { return nil }
 func (f *fakeAdapter) Close() error                                     { return nil }
-func (f *fakeAdapter) LockScreen(method model.LockMethod) error {
+func (f *fakeAdapter) LockScreen(method model.LockMethod, sleepDisplay bool) error {
 	f.mu.Lock()
 	f.lockCalls++
 	f.lastMethod = method
+	f.lastSleepDisplay = sleepDisplay
 	f.mu.Unlock()
 	return nil
 }
@@ -137,6 +139,9 @@ func TestDisconnectGraceExpiresAndLocksThenUnlockCooldownPreventsDeadlock(t *tes
 	}
 	if ad.lastMethod != model.LockMethodSACImmediate {
 		t.Fatalf("expected sac_immediate on darwin, got %s", ad.lastMethod)
+	}
+	if !ad.lastSleepDisplay {
+		t.Fatalf("expected default sleepDisplay=true on lock")
 	}
 
 	// OS confirms screen locked.

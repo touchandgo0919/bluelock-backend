@@ -6,23 +6,39 @@ import Foundation
 /// 1. `sac_immediate` (default): dynamically loads login.framework SACLockScreenImmediate()
 /// 2. `pmset_sleep`: invokes `pmset displaysleepnow`
 /// 3. `hotkey`: synthesizes Control + Command + Q via CGEvent
+///
+/// When `sleepDisplay` is enabled, automatically turns the display off ~0.8s after locking
+/// via `/usr/bin/pmset displaysleepnow` (same visual result as pressing Esc on the lock screen,
+/// without requiring Accessibility permissions or putting background tasks to sleep).
 final class ScreenLocker {
     private typealias SACLockScreenImmediateFn = @convention(c) () -> Void
 
-    static func lock(method: String) -> (Bool, String) {
+    static func lock(method: String, sleepDisplay: Bool = true) -> (Bool, String) {
+        let result: (Bool, String)
         switch method {
         case "pmset_sleep":
             return lockViaPmset()
         case "hotkey":
-            return lockViaHotkey()
+            result = lockViaHotkey()
         default:
             let (ok, err) = lockViaSAC()
             if ok {
-                return (true, "")
+                result = (true, "")
+            } else {
+                EventEmitter.shared.logStderr("SACLockScreenImmediate unavailable (\(err)); falling back to pmset displaysleepnow")
+                return lockViaPmset()
             }
-            EventEmitter.shared.logStderr("SACLockScreenImmediate unavailable (\(err)); falling back to pmset displaysleepnow")
-            return lockViaPmset()
         }
+
+        if result.0 && sleepDisplay {
+            DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 0.8) {
+                let (ok, err) = lockViaPmset()
+                if !ok {
+                    EventEmitter.shared.logStderr("Post-lock display sleep failed: \(err)")
+                }
+            }
+        }
+        return result
     }
 
     private static func lockViaSAC() -> (Bool, String) {

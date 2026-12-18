@@ -26,6 +26,9 @@ public sealed class BridgeCommand
     [JsonPropertyName("method")]
     public string? Method { get; set; }
 
+    [JsonPropertyName("sleepDisplay")]
+    public bool? SleepDisplay { get; set; }
+
     [JsonPropertyName("enabled")]
     public bool Enabled { get; set; }
 }

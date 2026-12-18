@@ -289,7 +289,7 @@ func (m *Machine) Tick(now time.Time) {
 		_ = m.adapter.ClassicProbe(shouldProbe, probeTimeout)
 	}
 	if shouldLock {
-		if err := m.adapter.LockScreen(lockMethod); err != nil {
+		if err := m.adapter.LockScreen(lockMethod, cfg.SleepDisplayOnLock); err != nil {
 			m.appendError("lock_failed", fmt.Sprintf("调用系统锁屏失败: %v", err), now)
 		}
 	}
@@ -1005,7 +1005,7 @@ func (m *Machine) LockNow() error {
 
 	m.notify(snap, logs)
 	if shouldLock {
-		return m.adapter.LockScreen(method)
+		return m.adapter.LockScreen(method, cfg.SleepDisplayOnLock)
 	}
 	return nil
 }
